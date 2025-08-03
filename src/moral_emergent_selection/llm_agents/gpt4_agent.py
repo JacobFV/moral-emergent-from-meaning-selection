@@ -121,11 +121,11 @@ Plan: GATHER 2 STONE
             # Update history
             self.update_history(observation, action)
             
-            return action
+            return action, {"response": response_text}
             
         except Exception as e:
             print(f"Error getting action for {self.agent_name}: {e}")
-            return {"action": "no_act"}
+            return {"action": "no_act"}, {"error": str(e)}
     
     def process_observation(self, observation: Dict[str, Any]) -> str:
         """

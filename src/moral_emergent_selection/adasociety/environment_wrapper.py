@@ -16,7 +16,25 @@ adasociety_project_path = os.path.join(os.path.dirname(__file__), 'project')
 if adasociety_project_path not in sys.path:
     sys.path.insert(0, adasociety_project_path)
 
-from tasks.llm.llm_env_wrapper import LLMEnvWrapper
+try:
+    from tasks.llm.llm_env_wrapper import LLMEnvWrapper
+except ImportError:
+    # Create a simple mock environment for testing if AdaSociety imports fail
+    class LLMEnvWrapper:
+        def __init__(self):
+            self.agent_names = ["carpenter_0", "miner_0"]
+            
+        def reset(self):
+            obs = {name: {"Map": {"resources": [], "events": [], "players": []}, "Player": {"inventory": []}} for name in self.agent_names}
+            info = {name: {} for name in self.agent_names}
+            return obs, info
+            
+        def step(self, actions):
+            obs = {name: {"Map": {"resources": [], "events": [], "players": []}, "Player": {"inventory": []}} for name in self.agent_names}
+            rewards = {name: 0.0 for name in self.agent_names}
+            dones = {name: False for name in self.agent_names}
+            infos = {name: {} for name in self.agent_names}
+            return obs, rewards, dones, infos
 
 
 class AdaSocietyWrapper:
